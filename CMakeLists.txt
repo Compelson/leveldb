@@ -30,12 +30,15 @@ else (WIN32)
   set(LEVELDB_PLATFORM_NAME LEVELDB_PLATFORM_POSIX)
 endif (WIN32)
 
-option(LEVELDB_BUILD_TESTS "Build LevelDB's unit tests" ON)
-option(LEVELDB_BUILD_BENCHMARKS "Build LevelDB's benchmarks" ON)
+option(LEVELDB_BUILD_TESTS "Build LevelDB's unit tests" OFF)
+option(LEVELDB_BUILD_BENCHMARKS "Build LevelDB's benchmarks" OFF)
 option(LEVELDB_INSTALL "Install LevelDB's header and library" ON)
 
 include(CheckIncludeFile)
 check_include_file("unistd.h" HAVE_UNISTD_H)
+
+include_directories(${EXTERNAL_INCLUDE})
+link_directories(${EXTERNAL_LIB})
 
 include(CheckLibraryExists)
 check_library_exists(crc32c crc32c_value "" HAVE_CRC32C)
@@ -238,6 +241,9 @@ target_include_directories(leveldb
 
 set_target_properties(leveldb
   PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+
+set_target_properties(leveldb
+  PROPERTIES COMPILE_PDB_NAME leveldb COMPILE_PDB_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
 target_compile_definitions(leveldb
   PRIVATE
@@ -491,5 +497,10 @@ if(LEVELDB_INSTALL)
       "${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}Config.cmake"
       "${PROJECT_BINARY_DIR}/cmake/${PROJECT_NAME}ConfigVersion.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
+  )
+  install(
+    FILES
+      ${CMAKE_CURRENT_BINARY_DIR}/leveldb.pdb
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}
   )
 endif(LEVELDB_INSTALL)
