@@ -126,6 +126,7 @@ target_sources(leveldb
     "db/builder.cc"
     "db/builder.h"
     "db/c.cc"
+    "db/compelson_wrapper.cc"
     "db/db_impl.cc"
     "db/db_impl.h"
     "db/db_iter.cc"
@@ -198,6 +199,7 @@ target_sources(leveldb
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/c.h"
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/cache.h"
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/comparator.h"
+    "${LEVELDB_PUBLIC_INCLUDE_DIR}/compelson_wrapper.h"
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/db.h"
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/dumpfile.h"
     "${LEVELDB_PUBLIC_INCLUDE_DIR}/env.h"
@@ -275,6 +277,13 @@ endif(HAVE_CLANG_THREAD_SAFETY)
 
 if(HAVE_CRC32C)
   target_link_libraries(leveldb crc32c)
+  add_custom_command(TARGET leveldb POST_BUILD
+    COMMAND lib.exe
+      /OUT:$<TARGET_FILE:leveldb>
+      $<TARGET_FILE:leveldb>
+      ${CMAKE_CURRENT_SOURCE_DIR}/external/$<IF:$<CONFIG:Debug>,debug,release>/lib/crc32c.lib
+    COMMENT "Merging crc32c.lib into leveldb.lib"
+  )
 endif(HAVE_CRC32C)
 if(HAVE_SNAPPY)
   target_link_libraries(leveldb snappy)
@@ -462,6 +471,7 @@ if(LEVELDB_INSTALL)
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/c.h"
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/cache.h"
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/comparator.h"
+      "${LEVELDB_PUBLIC_INCLUDE_DIR}/compelson_wrapper.h"
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/db.h"
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/dumpfile.h"
       "${LEVELDB_PUBLIC_INCLUDE_DIR}/env.h"
